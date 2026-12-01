@@ -11,6 +11,7 @@ import { useRestaurant } from "../../components/globals/restaurantContext";
 import { useToast } from "../../components/globals/toastContext.tsx";
 import { validateRestaurantUpdate } from "../../components/restaurant/validations/updateRestaurantValidation.ts";
 import { days, sanitizeContactNumber, updateRestaurantLocalStorage } from "../../utils/helper.ts";
+import { getApiErrorMessage } from "../../api/utils.ts";
 
 
 const emptyRestaurant: RestaurantFormData = {
@@ -174,24 +175,18 @@ export default function RestaurantCreate() {
             const validationError = validateRestaurantUpdate(payload);
 
             if (validationError) {
-                showToast(validationError, "error");
-                return;
+                throw new Error(validationError);
             }
-
-            
-            
             const response = await updateRestaurantApi(payload);
-            const data = await response.json();
 
             if (!response.ok) {
-                showToast(
-                    data?.data?.detail ?? "Failed to update restaurant.",
-                    "error"
-                );
-                return;
+                throw new Error(await getApiErrorMessage(response));
             }
-            updateRestaurantLocalStorage(data.data)
+
+            updateRestaurantLocalStorage(await response.json())
+
             showToast("Restaurant successfully updated", "success");
+
             setIsSaving(false)
         } catch (error) {
             setIsSaving(false)

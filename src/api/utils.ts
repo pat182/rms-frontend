@@ -15,10 +15,7 @@ export function getCookie(name:string) {
 export async function getApiErrorMessage(
     response: Response
 ): Promise<string> {
-    const error: ApiError = await response
-        .json()
-        .catch(() => ({}));
-
+    const error: ApiError = await response.json().catch(() => ({}));
     if (typeof error.detail === "string") {
         return error.detail;
     }
