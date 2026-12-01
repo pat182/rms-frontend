@@ -90,8 +90,7 @@ export default function TopBar({
             );
 
             if (!response.ok) {
-                showToast(`Unable to ${action} the dining session. Please try again.`, "error");
-                return;
+                throw new Error(await getApiErrorMessage(response));
             }
 
             // Notify other components about the status change.
@@ -115,8 +114,11 @@ export default function TopBar({
                 `Dining session ${action === "accept" ? "accepted" : "rejected"}.`,
                 "success",
             );
-        } catch {
-            showToast(`Unable to ${action} the dining session. Please try again.`, "error");
+        } catch (error) {
+            showToast(
+                error instanceof Error ? error.message : "Unable to update the dining session.",
+                "error"
+            );
         }
     };
 

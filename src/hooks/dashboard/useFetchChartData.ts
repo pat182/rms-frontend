@@ -11,7 +11,7 @@ export function useFetchChartData({
     setOrderInsights,
     setChartError,
     setIsChartLoading,
-    
+    setInsightError,
 }: UseOrderFetchChartDataProps){
     
     useEffect(() => {
@@ -82,12 +82,14 @@ export function useFetchChartData({
             } catch (error) {
                 if (cancelled) return;
 
-                console.error("Failed to fetch order chart:", error);
-
                 setChartData([]);
                 setTotalOrders(0);
                 setOrderInsights(EMPTY_ORDER_INSIGHTS);
-
+                setInsightError(
+                    error instanceof Error
+                        ? error.message
+                        : "Failed to load order activity.",
+                )
                 setChartError(
                     error instanceof Error
                         ? error.message

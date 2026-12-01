@@ -36,7 +36,7 @@ export default function RecentOrders({
     const [recentOrderPage, setRecentOrderPage] = useState(1);
     const [totalOrders, setTotalOrders] = useState(0);
     const [loadingMoreOrders, setLoadingMoreOrders] = useState(false);
-
+    const [recentOrderError, setRecentOrderError] = useState<string | null>(null);
     const isFetchingMoreOrders = useRef(false);
     const recentOrdersRequestId = useRef(0);
 
@@ -121,8 +121,7 @@ export default function RecentOrders({
                 if (requestId !== recentOrdersRequestId.current) return;
 
                 if (!response.ok) {
-                    console.error(await getApiErrorMessage(response));
-                    return;
+                    throw new Error(await getApiErrorMessage(response));
                 }
 
                 const result = await response.json();
@@ -155,7 +154,10 @@ export default function RecentOrders({
                 // console.log(recentOrders)
             } catch (error) {
                 if (requestId === recentOrdersRequestId.current) {
-                    console.error(error);
+                    setRecentOrderError(error instanceof Error
+                        ? error.message
+                        : "Failed to update restaurant."
+                    );
                 }
             } finally {
                 if (requestId === recentOrdersRequestId.current) {
@@ -197,7 +199,11 @@ export default function RecentOrders({
                 <div className="flex min-h-[300px] items-center justify-center">
                     <TableLoader />
                 </div>
-            ) : recentOrders.length === 0 ? (
+            ) : 
+            recentOrderError ? (
+                <p className="mb-4 rounded-xl border border-red-100 bg-red-50 px-4 py-3 text-sm text-red-600">{recentOrderError}</p>
+            ) :
+            recentOrders.length === 0 ? (
                 <div className="flex min-h-[240px] flex-col items-center justify-center px-6 py-10 text-center">
                     <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-blue-50 text-blue-500">
                         <ShoppingBag className="h-7 w-7" />

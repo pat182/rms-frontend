@@ -63,6 +63,7 @@ export default function TableOverview() {
     const { selectedRestaurantId } = useRestaurant();
 
     const [tableLoad, setTableLoad] = useState(false);
+    const [tableError,setTableError] = useState('');
     const [isTableExpanded, setIsTableExpanded] = useState(true);
     const [tablePage] = useState(1);
     const [tables, setTables] = useState<RestaurantTable[]>([]);
@@ -144,8 +145,7 @@ export default function TableOverview() {
                 });
 
                 if (!response.ok) {
-                    console.log(await getApiErrorMessage(response));
-                    return;
+                    throw new Error(await getApiErrorMessage(response));
                 }
 
                 const result = await response.json();
@@ -155,7 +155,10 @@ export default function TableOverview() {
                 setTables(sortTables(result.data));
             } catch (fetchError) {
                 if (isMounted) {
-                    console.error(fetchError);
+                    setTableError(fetchError instanceof Error
+                        ? fetchError.message
+                        : "Failed to update restaurant."
+                    );
                 }
             } finally {
                 if (isMounted) {
@@ -240,6 +243,8 @@ export default function TableOverview() {
                 <div className="border-t border-slate-100 px-5 pb-6 pt-5 sm:px-6">
                     {!tableLoad ? (
                         <TableLoader />
+                    ) : tableError ? (
+                        <p className="mb-4 rounded-xl border border-red-100 bg-red-50 px-4 py-3 text-sm text-red-600">{tableError}</p>
                     ) : tables.length === 0 ? (
                         <div className="flex flex-col items-center justify-center rounded-2xl border border-dashed border-slate-200 bg-slate-50/70 px-5 py-12 text-center">
                             <div className="flex h-16 w-16 items-center justify-center rounded-2xl bg-blue-100 text-blue-600">

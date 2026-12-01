@@ -45,14 +45,12 @@ export default function Dashboard() {
 
     const [totalOrders, setTotalOrders] = useState(0);
     const [chartData, setChartData] = useState<OrderChartItem[]>([]);
-    const [orderInsights, setOrderInsights] =
-        useState<OrderInsights>(EMPTY_ORDER_INSIGHTS);
-
+    const [orderInsights, setOrderInsights] = useState<OrderInsights>(EMPTY_ORDER_INSIGHTS);
+    const [insightError,setInsightError] = useState('');
     const [isChartLoading, setIsChartLoading] = useState(false);
     const [chartError, setChartError] = useState("");
 
-    const [orderDateFilter, setOrderDateFilter] =
-        useState<OrderDateFilter>("today");
+    const [orderDateFilter, setOrderDateFilter] = useState<OrderDateFilter>("today");
 
     const [orderDateFrom, setOrderDateFrom] = useState("");
     const [orderDateTo, setOrderDateTo] = useState("");
@@ -77,6 +75,7 @@ export default function Dashboard() {
         setOrderInsights,
         setChartError,
         setIsChartLoading,
+        setInsightError
     });
 
     useOrderCreated({
@@ -263,9 +262,11 @@ export default function Dashboard() {
                             <div className="grid grid-cols-1 gap-6 xl:grid-cols-3">
 
                                 {/* Order Insights */}
+
                                 <OrderInsightsComponent
                                     isChartLoading={isChartLoading}
                                     orderInsights={orderInsights}
+                                    insightError={insightError}
                                 />
 
                                 {/* Recent Orders */}

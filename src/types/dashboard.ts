@@ -32,10 +32,12 @@ export interface OrderDashboardParams extends GetQueryParams {
     order_from?: string;
     order_at?: string;
 }
-export type RecentOrdersComponentProps = {
+export type OrdersInsightsComponentProps = {
     isChartLoading: boolean;
     orderInsights: OrderInsights;
+    insightError: string | null;
 }
+
 export type RecentOrdersProps = {
     orderDateFilter: OrderDateFilter;
     orderDateFrom: string;
@@ -100,6 +102,7 @@ export type UseOrderFetchChartDataProps = {
     setOrderInsights: React.Dispatch<React.SetStateAction<OrderInsights>>;
     setChartError: React.Dispatch<React.SetStateAction<string>>;
     setIsChartLoading: React.Dispatch<React.SetStateAction<boolean>>;
+    setInsightError: React.Dispatch<React.SetStateAction<string>>;
     
 }
 
