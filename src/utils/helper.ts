@@ -18,6 +18,16 @@ export const days = [
     "Sunday",
 ];
 
+
+export function formatCurrency(value: number){
+    
+    return value.toLocaleString("en-PH", {
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2,
+    });
+
+}
+
 export function isValidEmail(email: string): boolean {
     return EMAIL_REGEX.test(email.trim());
 }

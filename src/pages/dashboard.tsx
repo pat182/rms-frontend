@@ -1,5 +1,5 @@
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
 
 import {
     BarChart,
@@ -14,49 +14,31 @@ import {
 import {
     CalendarDays,
     ChevronDown,
-    Clock3,
-    TrendingUp,
     ShoppingBag,
-    CheckCircle2,
-    XCircle,
     Utensils,
     Activity,
 } from "lucide-react";
 
-import type {
-    OrderChartItem,
-    OrderDateFilter,
-    OrderInsights,
+import {
+    EMPTY_ORDER_INSIGHTS,
+    type OrderChartItem,
+    type OrderDateFilter,
+    type OrderInsights,
 } from "../types/dashboard";
 
 import type { OrderWithSession } from "../types/order";
 
 import TableOverview from "../components/dashboard/tablesComponent";
 import RecentOrders from "../components/dashboard/ordersComponent";
-import { TableLoader } from "../components/globals/tableLoader";
+import OrderInsightsComponent from "../components/dashboard/ordersInsightComponent";
 
-import { getChartOrders } from "../api/dashboard";
-import { getApiErrorMessage } from "../api/utils";
+import { TableLoader } from "../components/globals/tableLoader";
 
 import { useRestaurant } from "../components/globals/restaurantContext";
 import { useOrderDateRange } from "../hooks/dashboard/useOrderDateRange";
 import { useOrderCreated } from "../hooks/dashboard/useOrderCreateEvenHandler";
 import { useOrderUpdated } from "../hooks/dashboard/useOrderUpdateEventHandler";
-
-const EMPTY_ORDER_INSIGHTS: OrderInsights = {
-    revenue: 0,
-    average_order_value: 0,
-    completed: 0,
-    canceled: 0,
-    pending: 0,
-    preparing: 0,
-};
-
-const formatCurrency = (value: number) =>
-    value.toLocaleString("en-PH", {
-        minimumFractionDigits: 2,
-        maximumFractionDigits: 2,
-    });
+import { useFetchChartData } from "../hooks/dashboard/useFetchChartData";
 
 export default function Dashboard() {
     const { selectedRestaurantId } = useRestaurant();
@@ -87,99 +69,15 @@ export default function Dashboard() {
     );
 
     // Fetch Order Activity chart data and insights.
-    useEffect(() => {
-        let cancelled = false;
-
-        const fetchChartData = async () => {
-            if (!dateRange) {
-                setChartData([]);
-                setTotalOrders(0);
-                setOrderInsights(EMPTY_ORDER_INSIGHTS);
-                setChartError("");
-                setIsChartLoading(false);
-                return;
-            }
-
-            setIsChartLoading(true);
-            setChartError("");
-
-            try {
-                const response = await getChartOrders(dateRange);
-
-                if (!response.ok) {
-                    throw new Error(await getApiErrorMessage(response));
-                }
-
-                const result = await response.json();
-
-                if (cancelled) return;
-
-                const formattedChartData: OrderChartItem[] = Array.from(
-                    { length: 24 },
-                    (_, hour) => ({
-                        hour,
-                        time: new Date(
-                            2000,
-                            0,
-                            1,
-                            hour,
-                        ).toLocaleTimeString([], {
-                            hour: "numeric",
-                            hour12: true,
-                        }),
-                        orders: 0,
-                    }),
-                );
-
-                (result.data?.chart ?? []).forEach(
-                    (item: OrderChartItem) => {
-                        const localHour = new Date(
-                            Date.UTC(2000, 0, 1, item.hour),
-                        ).getHours();
-
-                        formattedChartData[localHour].orders += item.orders;
-                    },
-                );
-
-                setChartData(formattedChartData);
-                setTotalOrders(result.data?.total_orders ?? 0);
-
-                setOrderInsights({
-                    revenue: result.data?.insights?.revenue ?? 0,
-                    average_order_value:
-                        result.data?.insights?.average_order_value ?? 0,
-                    completed: result.data?.insights?.completed ?? 0,
-                    canceled: result.data?.insights?.canceled ?? 0,
-                    pending: result.data?.insights?.pending ?? 0,
-                    preparing: result.data?.insights?.preparing ?? 0,
-                });
-            } catch (error) {
-                if (cancelled) return;
-
-                console.error("Failed to fetch order chart:", error);
-
-                setChartData([]);
-                setTotalOrders(0);
-                setOrderInsights(EMPTY_ORDER_INSIGHTS);
-
-                setChartError(
-                    error instanceof Error
-                        ? error.message
-                        : "Failed to load order activity.",
-                );
-            } finally {
-                if (!cancelled) {
-                    setIsChartLoading(false);
-                }
-            }
-        };
-
-        fetchChartData();
-
-        return () => {
-            cancelled = true;
-        };
-    }, [selectedRestaurantId, dateRange]);
+    useFetchChartData({
+        dateRange,
+        selectedRestaurantId,
+        setChartData,
+        setTotalOrders,
+        setOrderInsights,
+        setChartError,
+        setIsChartLoading,
+    });
 
     useOrderCreated({
         dateRange,
@@ -232,7 +130,7 @@ export default function Dashboard() {
 
                 {/* Table Overview */}
                 <TableOverview />
-
+               
                 {/* Order Activity */}
                 <section className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm shadow-slate-200/50">
 
@@ -365,158 +263,10 @@ export default function Dashboard() {
                             <div className="grid grid-cols-1 gap-6 xl:grid-cols-3">
 
                                 {/* Order Insights */}
-                                <section className="min-w-0 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:p-5 xl:col-span-2">
-                                    <div className="mb-5 flex items-center justify-between gap-3">
-                                        <div>
-                                            <h3 className="text-base font-bold text-slate-800">
-                                                Order Insights
-                                            </h3>
-
-                                            <p className="mt-0.5 text-xs text-slate-500">
-                                                Performance for the selected period
-                                            </p>
-                                        </div>
-
-                                        <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-indigo-50 text-indigo-600">
-                                            <TrendingUp size={19} />
-                                        </div>
-                                    </div>
-
-                                    {isChartLoading ? (
-                                        <div className="flex min-h-[340px] items-center justify-center">
-                                            <TableLoader />
-                                        </div>
-                                    ) : (
-                                        <div className="space-y-4">
-
-                                            {/* Revenue */}
-                                            {/* Revenue */}
-                                            <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm transition hover:border-slate-300 hover:shadow-md">
-                                                <div className="flex items-start justify-between gap-3">
-                                                    <div>
-                                                        <p className="text-sm font-semibold text-slate-500">
-                                                            Total Revenue
-                                                        </p>
-
-                                                        <p className="mt-3 text-2xl font-bold tracking-tight text-slate-900 tabular-nums sm:text-3xl">
-                                                            ₱{formatCurrency(orderInsights.revenue)}
-                                                        </p>
-
-                                                        <p className="mt-2 text-xs text-slate-400">
-                                                            Revenue generated during this period
-                                                        </p>
-                                                    </div>
-
-                                                    <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-emerald-100 bg-emerald-50 text-emerald-600">
-                                                        <TrendingUp size={20} />
-                                                    </div>
-                                                </div>
-
-                                                <div className="mt-5 border-t border-slate-100 pt-3">
-                                                    <div className="flex items-center gap-2 text-xs font-medium text-emerald-600">
-                                                        <Activity size={14} />
-                                                        <span>Revenue overview</span>
-                                                    </div>
-                                                </div>
-                                            </div>
-
-                                            {/* Average Order Value */}
-                                            <div className="rounded-xl border border-slate-200 bg-slate-50/60 p-4">
-                                                <div className="flex items-center justify-between gap-3">
-                                                    <div>
-                                                        <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">
-                                                            Average Order Value
-                                                        </p>
-
-                                                        <p className="mt-2 text-xl font-bold tabular-nums text-slate-800">
-                                                            ₱{formatCurrency(orderInsights.average_order_value)}
-                                                        </p>
-                                                    </div>
-
-                                                    <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-blue-100 text-blue-600">
-                                                        <ShoppingBag size={19} />
-                                                    </div>
-                                                </div>
-                                            </div>
-
-                                            {/* Order Status Metrics */}
-                                            <div className="grid grid-cols-2 gap-3">
-
-                                                {/* Completed */}
-                                                <div className="rounded-xl border border-emerald-100 bg-emerald-50/60 p-4 transition hover:border-emerald-200">
-                                                    <div className="flex items-center justify-between gap-2">
-                                                        <p className="text-xs font-semibold text-emerald-700">
-                                                            Completed
-                                                        </p>
-
-                                                        <CheckCircle2
-                                                            size={18}
-                                                            className="text-emerald-600"
-                                                        />
-                                                    </div>
-
-                                                    <p className="mt-3 text-2xl font-bold tabular-nums text-emerald-800">
-                                                        {orderInsights.completed}
-                                                    </p>
-                                                </div>
-
-                                                {/* Preparing */}
-                                                <div className="rounded-xl border border-blue-100 bg-blue-50/60 p-4 transition hover:border-blue-200">
-                                                    <div className="flex items-center justify-between gap-2">
-                                                        <p className="text-xs font-semibold text-blue-700">
-                                                            Preparing
-                                                        </p>
-
-                                                        <Clock3
-                                                            size={18}
-                                                            className="text-blue-600"
-                                                        />
-                                                    </div>
-
-                                                    <p className="mt-3 text-2xl font-bold tabular-nums text-blue-800">
-                                                        {orderInsights.preparing}
-                                                    </p>
-                                                </div>
-
-                                                {/* Pending */}
-                                                <div className="rounded-xl border border-amber-100 bg-amber-50/60 p-4 transition hover:border-amber-200">
-                                                    <div className="flex items-center justify-between gap-2">
-                                                        <p className="text-xs font-semibold text-amber-700">
-                                                            Pending
-                                                        </p>
-
-                                                        <Clock3
-                                                            size={18}
-                                                            className="text-amber-600"
-                                                        />
-                                                    </div>
-
-                                                    <p className="mt-3 text-2xl font-bold tabular-nums text-amber-800">
-                                                        {orderInsights.pending}
-                                                    </p>
-                                                </div>
-
-                                                {/* Canceled */}
-                                                <div className="rounded-xl border border-red-100 bg-red-50/60 p-4 transition hover:border-red-200">
-                                                    <div className="flex items-center justify-between gap-2">
-                                                        <p className="text-xs font-semibold text-red-700">
-                                                            Canceled
-                                                        </p>
-
-                                                        <XCircle
-                                                            size={18}
-                                                            className="text-red-500"
-                                                        />
-                                                    </div>
-
-                                                    <p className="mt-3 text-2xl font-bold tabular-nums text-red-700">
-                                                        {orderInsights.canceled}
-                                                    </p>
-                                                </div>
-                                            </div>
-                                        </div>
-                                    )}
-                                </section>
+                                <OrderInsightsComponent
+                                    isChartLoading={isChartLoading}
+                                    orderInsights={orderInsights}
+                                />
 
                                 {/* Recent Orders */}
                                 <div className="min-w-0">
@@ -674,6 +424,7 @@ export default function Dashboard() {
                         </div>
                     )}
                 </section>
+                
             </div>
         </main>
     );

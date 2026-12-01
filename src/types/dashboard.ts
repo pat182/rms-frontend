@@ -2,6 +2,9 @@ import { GetQueryParams } from "./global";
 import { OrderWithSession } from "./order";
 
 export type TableStatus = "available" | "occupied" | "inactive";
+
+
+
 export type OrderDateFilter = "today" | "week" | "month" | "custom";
 export type OrderDateRange = {
     order_from: string;
@@ -29,7 +32,10 @@ export interface OrderDashboardParams extends GetQueryParams {
     order_from?: string;
     order_at?: string;
 }
-
+export type RecentOrdersComponentProps = {
+    isChartLoading: boolean;
+    orderInsights: OrderInsights;
+}
 export type RecentOrdersProps = {
     orderDateFilter: OrderDateFilter;
     orderDateFrom: string;
@@ -59,6 +65,15 @@ export type OrderInsights = {
     preparing: number;
 }
 
+export const EMPTY_ORDER_INSIGHTS: OrderInsights = {
+    revenue: 0,
+    average_order_value: 0,
+    completed: 0,
+    canceled: 0,
+    pending: 0,
+    preparing: 0,
+};
+
 export type OrderCreatedEventDetail = {
     order: OrderWithSession;
 };
@@ -72,6 +87,20 @@ export type UserUpdatedProps = {
     setOrderInsights: React.Dispatch<
         React.SetStateAction<OrderInsights>
     >;
+}
+
+export type UseOrderFetchChartDataProps = {
+    dateRange: {
+        order_from: string;
+        order_at?: string;
+    } | null;
+    selectedRestaurantId: number | null;
+    setChartData : React.Dispatch<React.SetStateAction<OrderChartItem[]>>;
+    setTotalOrders: React.Dispatch<React.SetStateAction<number>>;
+    setOrderInsights: React.Dispatch<React.SetStateAction<OrderInsights>>;
+    setChartError: React.Dispatch<React.SetStateAction<string>>;
+    setIsChartLoading: React.Dispatch<React.SetStateAction<boolean>>;
+    
 }
 
 
