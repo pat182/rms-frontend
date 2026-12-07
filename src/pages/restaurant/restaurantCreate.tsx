@@ -5,7 +5,7 @@ import { useParams, useNavigate } from "react-router-dom";
 import { getRestoById, updateRestaurantApi } from "../../api/restaurant.ts";
 import type {
     RestaurantFormData,
-    Restuarant,
+    Restaurant,
 } from "../../types/restaurant.ts";
 import { useRestaurant } from "../../components/globals/restaurantContext";
 import { useToast } from "../../components/globals/toastContext.tsx";
@@ -76,7 +76,7 @@ export default function RestaurantCreate() {
                     throw new Error("Failed to fetch restaurant");
                 }
 
-                const result: { data?: Restuarant } = await response.json();
+                const result: { data?: Restaurant } = await response.json();
 
                 if (!result.data) {
                     throw new Error("Restaurant data was not returned");

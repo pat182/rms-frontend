@@ -1,7 +1,7 @@
 
 import { OrderDateFilter } from "../types/dashboard";
 import { InfiniteScrollOptions } from "../types/global";
-import { Restuarant } from "../types/restaurant";
+import { Restaurant } from "../types/restaurant";
 
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const CONTACT_NUMBER_CHARACTER_REGEX = /^[+\d\s().-]$/;
@@ -112,14 +112,14 @@ export function handleInfiniteScroll({
     }
 }
 
-export function updateRestaurantLocalStorage(data: Restuarant): void {
+export function updateRestaurantLocalStorage(data: Restaurant): void {
     const userStorage = localStorage.getItem("user");
 
     if (!userStorage) return;
 
     const user = JSON.parse(userStorage);
     
-    user.restaurants = user.restaurants.map((restaurant: Restuarant) =>
+    user.restaurants = user.restaurants.map((restaurant: Restaurant) =>
         restaurant.id === data.id
             ? { ...restaurant, ...data }
             : restaurant

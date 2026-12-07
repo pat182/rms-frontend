@@ -1,7 +1,6 @@
 import { apiFetch } from './fetchWrapper';
 import { API_URL } from '../config';
 import { CreateRestaurantTablePayload, GetDiningSessionParams, GetRetaurantTableParams } from '../types/restaurant.ts';
-import { GetQueryParams } from '../types/global.ts';
 
 
 export async function getDiningSession(

@@ -15,9 +15,7 @@ export default function TablePagination({
     return (
         <div className="flex flex-col gap-3 border-t border-slate-200 px-6 py-4 sm:flex-row sm:items-center sm:justify-between">
             <p className="text-sm text-slate-500">
-                {totalItems === 0
-                    ? `No ${itemLabel}`
-                    : `Showing ${firstItem}-${lastItem} of ${totalItems} ${itemLabel}`}
+                {totalItems === 0 ? `No ${itemLabel}` : `Showing ${firstItem}-${lastItem} of ${totalItems} ${itemLabel}`}
             </p>
             <div className="flex items-center gap-2">
                 <button

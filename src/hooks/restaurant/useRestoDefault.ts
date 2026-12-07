@@ -1,14 +1,14 @@
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import {getRestaurants} from "../../api/restaurant.ts"
-import { type Restuarant } from '../../types/restaurant.ts';
+import { type Restaurant } from '../../types/restaurant.ts';
 import { useRestaurant } from '../../components/globals/restaurantContext.tsx';
 
 export default function useRestoDefault(){
     const navigate = useNavigate()
     const { setSelectedRestaurantId } = useRestaurant();
     const [loading,setLoading] = useState(true)
-    const [restaurants,setRestaurants] = useState<Restuarant[]>([])
+    const [restaurants,setRestaurants] = useState<Restaurant[]>([])
     const [error,setError] = useState('')
     const [expandedIds, setExpandedIds] = useState<number[]>([]);
 
