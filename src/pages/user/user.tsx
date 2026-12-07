@@ -58,7 +58,6 @@ export default function Users() {
 
                 // Simulate a 3-second delay
                 // await new Promise(resolve => setTimeout(resolve, 3000));
-
                 const data = await response.json();
                 console.log(data)
                 if (mounted) {
@@ -73,8 +72,11 @@ export default function Users() {
                 }
             } catch (error) {
                 if (mounted) {
-                    console.error("Error fetching users:", error);
-                    setError("Failed to fetch users.");
+                    setError(
+                        error instanceof Error
+                            ? error.message
+                            : "Unable to load restaurant tables."
+                    );
                 }
             } finally {
                 if (mounted) {
@@ -148,7 +150,7 @@ export default function Users() {
                                 </tr>) :
                                 error ? (
                                     <tr>
-                                        <td colSpan={7} className="px-6 py-12 text-center text-slate-500">
+                                        <td colSpan={7} role="alert" className="px-6 py-12 text-center text-red-600">
                                             {error}
                                         </td>
                                     </tr>
