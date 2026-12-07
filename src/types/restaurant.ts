@@ -27,7 +27,7 @@ export type RestaurantConfiguration = {
     operating_hours: RestaurantOperatingHours[]
 }
 
-export type Restuarant = {
+export type Restaurant = {
     id: number
     country_id: number | null
     restaurant_name : string
@@ -39,10 +39,19 @@ export type Restuarant = {
     configuration: RestaurantConfiguration | null
 }
 
+export type RestaurantUser = {
+    id: number;
+    restaurant_id: number;
+    user_id: number;
+    restaurants: Restaurant;
+    created_at: string;
+    updated_at: string;
+};
 
-export type RestaurantFormData = Omit<Restuarant, "id" | "country"> & {
+
+export type RestaurantFormData = Omit<Restaurant, "id" | "country"> & {
     country_id: number | null;
-    country: Restuarant["country"] | null;
+    country: Restaurant["country"] | null;
 };
 
 export type DiningSession = {

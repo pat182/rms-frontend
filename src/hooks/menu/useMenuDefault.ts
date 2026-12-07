@@ -67,7 +67,6 @@ export default function useMenuDefault() {
             try {
                 setLoading(true);
                 setError('');
-                // await new Promise(resolve => setTimeout(resolve, 5000))
 
                 const response = await getMenus({
                     page,
@@ -77,7 +76,7 @@ export default function useMenuDefault() {
                 });
 
                 if (!response.ok) {
-                    throw new Error('Failed to fetch menus');
+                    throw new Error(await getApiErrorMessage(response));
                 }
 
                 const result: { data?: Menu[]; total_items?: number } = await response.json();

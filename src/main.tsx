@@ -13,6 +13,7 @@ import Layout from './components/layout.tsx'
 
 import { ToastProvider } from './components/globals/toastContext.tsx'
 import { RestaurantProvider } from './components/globals/restaurantContext.tsx'
+import Users from './pages/user/user.tsx'
 
 // Lazy-loaded pages
 const Dashboard = lazy(() => import('./pages/dashboard.tsx'))
@@ -49,6 +50,8 @@ createRoot(document.getElementById('root')!).render(
                                 <Route path="/restaurant" element={<Restaurant />} />
                                 <Route path="/restaurant/create" element={<RestaurantCreate />} />
                                 <Route path="/restaurant/edit/:id" element={<RestaurantCreate />} />
+
+                                <Route path="/users" element={<Users />} />
 
                                 <Route path="/table" element={<Table />} />
                                 <Route path="/table/create" element={<TableCreate />} />
