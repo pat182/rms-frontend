@@ -37,14 +37,14 @@ export default function Restaurant(){
                             </p>
                         </div>
 
-                        <button
+                        {/* <button
                             type="button"
                             onClick={() => navigate("/restaurant/create")}
                             className="cursor-pointer inline-flex items-center justify-center gap-2 self-start rounded-xl bg-[#6495ED] px-5 py-3 text-sm font-semibold text-white shadow-sm shadow-blue-200 transition hover:-translate-y-0.5 hover:bg-blue-500 hover:shadow-md sm:self-auto"
                         >
                             <Plus size={18} />
                             Add Restaurant
-                        </button>
+                        </button> */}
                     </div>
             </header>
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
