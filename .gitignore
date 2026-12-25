@@ -21,7 +21,6 @@ playwright-report/
 test-results/
 blob-report/
 
-# Playwright traces, videos, screenshots
 test-results/**
 
 # Editor and OS files
