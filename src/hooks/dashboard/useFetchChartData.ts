@@ -56,16 +56,20 @@ export function useFetchChartData({
                         orders: 0,
                     }),
                 );
-
                 (result.data?.chart ?? []).forEach(
                     (item: OrderChartItem) => {
-                        const localHour = new Date(
-                            Date.UTC(2000, 0, 1, item.hour),
-                        ).getHours();
-
-                        formattedChartData[localHour].orders += item.orders;
+                        formattedChartData[item.hour].orders += item.orders;
                     },
                 );
+                // (result.data?.chart ?? []).forEach(
+                //     (item: OrderChartItem) => {
+                //         const localHour = new Date(
+                //             Date.UTC(2000, 0, 1, item.hour),
+                //         ).getHours();
+
+                //         formattedChartData[localHour].orders += item.orders;
+                //     },
+                // );
 
                 setChartData(formattedChartData);
                 setTotalOrders(result.data?.total_orders ?? 0);
