@@ -2,5 +2,7 @@ import 'dotenv/config';
 import { defineConfig } from '@playwright/test';
 
 export default defineConfig({
-  testDir: './tests',
+testDir: './tests',
+
+reporter: 'html',
 });
