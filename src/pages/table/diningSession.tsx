@@ -185,6 +185,13 @@ export default function DiningSession() {
                     setLoadMoreError("");
                 }
 
+                const startedFrom = createdFrom
+                    ? new Date(`${createdFrom}T00:00:00`).toISOString()
+                    : undefined;
+                const startedTo = createdTo
+                    ? new Date(`${createdTo}T23:59:59.999`).toISOString()
+                    : undefined;
+
                 const response = await getDiningSession({
                     page,
                     page_size: DINING_SESSION_PAGE_SIZE,
@@ -193,11 +200,8 @@ export default function DiningSession() {
                         activeFilter !== "all" && activeFilter !== "active"
                             ? activeFilter
                             : undefined,
-                    started_from: createdFrom || undefined,
-                    started_to:
-                        createdTo && createdFrom === createdTo
-                            ? `${createdTo}T23:59:59`
-                            : createdTo || undefined,
+                    started_from: startedFrom,
+                    started_to: startedTo,
                 });
                 if (!response.ok) {
                     throw new Error(await getApiErrorMessage(response));

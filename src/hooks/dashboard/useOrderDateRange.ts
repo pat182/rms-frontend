@@ -5,8 +5,6 @@ import {
     OrderDateRange,
 } from "../../types/dashboard";
 
-import { toLocalISO } from "../../utils/helper";
-
 export function useOrderDateRange(
     filter: OrderDateFilter,
     fromDate: string,
@@ -30,8 +28,8 @@ export function useOrderDateRange(
             }
 
             return {
-                order_from: toLocalISO(from),
-                order_at: toLocalISO(to),
+                order_from: from.toISOString(),
+                order_at: to.toISOString(),
             };
         }
 
@@ -52,8 +50,8 @@ export function useOrderDateRange(
         }
 
         return {
-            order_from: toLocalISO(from),
-            order_at: toLocalISO(now),
+            order_from: from.toISOString(),
+            order_at: now.toISOString(),
         };
     }, [filter, fromDate, toDate]);
 }
